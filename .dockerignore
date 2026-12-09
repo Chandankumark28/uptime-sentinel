@@ -1,0 +1,15 @@
+.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+backend/.coverage
+backend/htmlcov
+backend/data
+backend/logs
+backend/archives
+frontend/node_modules
+frontend/dist
+docs/screenshots
+.env
+**/.env
+.git

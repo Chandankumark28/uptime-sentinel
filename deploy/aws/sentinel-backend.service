@@ -1,0 +1,20 @@
+[Unit]
+Description=UptimeSentinel API, scheduler and dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sentinel
+Group=sentinel
+WorkingDirectory=/opt/uptime-sentinel
+EnvironmentFile=/opt/uptime-sentinel/.env
+ExecStart=/opt/uptime-sentinel/.venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8020 --proxy-headers
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

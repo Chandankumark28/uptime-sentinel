@@ -1,0 +1,42 @@
+# UptimeSentinel – application stack (PostgreSQL + API/dashboard).
+# Usage:  docker compose up -d --build      → http://localhost:8020
+# Observability (ELK + Prometheus + Grafana) is in docker-compose.observability.yml.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-uptime}
+      POSTGRES_USER: ${POSTGRES_USER:-sentinel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sentinel}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-uptime}
+      PUBLIC_BASE_URL: http://127.0.0.1:8020
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8020,http://localhost:5190}
+    ports:
+      - "8020:8020"
+    volumes:
+      - logs:/app/backend/logs
+      - archives:/app/backend/archives
+
+volumes:
+  pgdata:
+  logs:
+  archives:

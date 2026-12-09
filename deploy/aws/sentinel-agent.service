@@ -1,0 +1,18 @@
+[Unit]
+Description=UptimeSentinel host agent (CPU/memory/disk + Nginx stub_status)
+After=network-online.target sentinel-backend.service
+
+[Service]
+Type=simple
+User=sentinel
+Group=sentinel
+WorkingDirectory=/opt/uptime-sentinel
+EnvironmentFile=/opt/uptime-sentinel/.env
+Environment=SENTINEL_URL=http://127.0.0.1:8020
+Environment=NGINX_STATUS_URL=http://127.0.0.1/nginx_status
+ExecStart=/opt/uptime-sentinel/.venv/bin/python agent/host_agent.py --interval 60
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,2 @@
+# Optional cloud SDKs - only needed when real cloud integrations are enabled
+azure-storage-blob==12.24.0
